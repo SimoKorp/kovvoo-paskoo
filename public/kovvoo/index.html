@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KOVVOO PASKOO</title>
+<meta name="description" content="Oman porukan tuomiot peleistä, leffoista, sarjoista ja musasta. Asteikko: Ripulia – KOVAA PASKAA.">
+<meta name="theme-color" content="#f4f0e4">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Fanzine: sanomalehtipaperi, musta muste, kumileimasimet. Viisi tuomiota omilla väreillään. */
+:root{--bg:#f4f0e4;--ink:#141210;--muted:#6f685c;--line:#d9d2c0;--card:#fbf8ef;
+  --s1:#7d8f1c;--s2:#6b4423;--s3:#8a8478;--s4:#f08a00;--s5:#ff2d4f;
+  --disp:'Anton',Impact,'Arial Narrow',sans-serif;--mono:'Space Mono',ui-monospace,monospace;--sans:Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#121110;--ink:#f2ecdd;--muted:#9a9282;--line:#2d2a25;--card:#1a1816;--s3:#a39d90}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);padding-bottom:40px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+.hidden{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(14px,4vw,36px)}
+header{border-bottom:3px solid var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 12px}
+.logo{font:400 clamp(38px,9vw,84px)/.86 var(--disp);letter-spacing:.01em;text-transform:uppercase;text-decoration:none;display:block}
+.logo span{display:block;color:var(--s5);transform:translateX(.35em)}
+.who{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+@media (max-width:560px){.top{flex-wrap:wrap;align-items:flex-start}.who{width:100%;flex-direction:row;justify-content:space-between;align-items:center}}
+.btn{font:700 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--ink);padding:11px 14px;background:var(--card)}
+.btn.hot{background:var(--ink);color:var(--bg)}
+.btn:active{transform:translate(1px,1px)}
+.link{font:700 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;color:var(--muted)}
+.tag{font:400 13px/1.4 var(--mono);color:var(--muted);margin:0 0 12px}
+nav.filters{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-top:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.chip{font:700 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:8px 10px;border:2px solid transparent}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.sorts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:640px){.sorts{margin-left:0}}
+main{padding-top:24px}
+h2{font:400 clamp(30px,6vw,52px)/1 var(--disp);text-transform:uppercase;margin:0 0 16px;letter-spacing:.01em}
+.status{font:400 13px var(--mono);color:var(--muted);margin:10px 0}
+
+/* leimat */
+.stamp{display:inline-block;font:400 18px/1 var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--c);border:3px solid var(--c);
+  padding:5px 8px 4px;transform:rotate(-6deg);background:color-mix(in srgb,var(--bg) 70%,transparent);white-space:nowrap;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='f'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='120' height='60' fill='black'/%3E%3Crect width='120' height='60' filter='url(%23f)' fill='black'/%3E%3C/svg%3E");mask-size:120px 60px}
+.stamp.big{font-size:clamp(26px,6vw,40px);border-width:4px;padding:7px 12px 5px}
+.s1{--c:var(--s1)}.s2{--c:var(--s2)}.s3{--c:var(--s3)}.s4{--c:var(--s4)}.s5{--c:var(--s5)}
+
+/* syöte */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:26px 22px}
+.rev{background:var(--card);border:2px solid var(--ink);display:grid;grid-template-columns:104px 1fr;gap:14px;padding:12px;position:relative;cursor:pointer}
+.rev .cov{width:104px;aspect-ratio:2/3;object-fit:cover;background:var(--line);display:block}
+.rev.music .cov,.it.music .cov{aspect-ratio:1}
+.rev .b{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rev .t{font:400 24px/1.02 var(--disp);text-transform:uppercase;overflow-wrap:anywhere}
+.m{font:400 11px/1.4 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.rev .txt{font:400 15px/1.45 var(--sans);margin:2px 0 0}
+.rev .stamp{position:absolute;left:4px;bottom:16px}
+.list .rev .stamp{left:auto;right:12px;bottom:12px;font-size:15px;border-width:2px;padding:4px 7px 3px;transform:rotate(-4deg)}
+.list .rev .by{padding-right:130px}
+.rev .by{margin-top:auto}
+.by a{font-weight:700;text-decoration:none;border-bottom:2px solid var(--s4)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:24px 18px}
+.it{cursor:pointer;display:flex;flex-direction:column;gap:6px;position:relative}
+.it .cov{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--line);border:2px solid var(--ink)}
+.it .stamp{position:absolute;left:8px;top:10px}
+.it .t{font:400 20px/1.05 var(--disp);text-transform:uppercase}
+.more{margin:24px 0}
+
+/* nimikesivu */
+.hero{display:grid;grid-template-columns:200px 1fr;gap:clamp(16px,4vw,36px);align-items:start;margin-bottom:28px}
+.hero .cov{width:100%;border:3px solid var(--ink);display:block}
+.hero h2{margin-bottom:6px}
+@media (max-width:600px){.hero{grid-template-columns:120px 1fr}}
+.dist{display:flex;flex-direction:column;gap:5px;margin:14px 0;max-width:420px}
+.dist div{display:grid;grid-template-columns:120px 1fr 24px;gap:8px;align-items:center;font:700 11px var(--mono);text-transform:uppercase}
+.dist i{display:block;height:12px;background:var(--c)}
+.list{display:flex;flex-direction:column;gap:14px;max-width:760px}
+.list .rev{grid-template-columns:1fr}
+
+/* arvostelu */
+dialog{border:3px solid var(--ink);background:var(--bg);color:var(--ink);padding:0;width:calc(100% - 20px);max-width:720px;max-height:calc(100% - 20px)}
+dialog::backdrop{background:rgba(10,8,6,.72)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:2px solid var(--ink);position:sticky;top:0;background:var(--bg);z-index:2}
+.dh b{font:400 26px/1 var(--disp);text-transform:uppercase}
+.x{font:400 28px/1 var(--sans);width:40px;height:40px}
+.db{padding:16px}
+input[type=search],input[type=text],textarea{width:100%;font:400 18px var(--sans);background:var(--card);color:var(--ink);border:2px solid var(--ink);padding:12px}
+textarea{min-height:110px;resize:vertical;font-size:16px}
+.kinds{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;margin-top:14px}
+.res button{text-align:left;display:flex;flex-direction:column;gap:4px}
+.res img,.res .ph{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--line);border:2px solid var(--ink)}
+.res.music img,.res.music .ph{aspect-ratio:1}
+.res .t{font:400 16px/1.05 var(--disp);text-transform:uppercase}
+.picked{display:grid;grid-template-columns:80px 1fr;gap:12px;align-items:center;margin-bottom:16px}
+.picked img{width:80px;border:2px solid var(--ink)}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0 16px}
+@media (max-width:560px){.scale{grid-template-columns:1fr}}
+.scale button{border:3px solid var(--c);color:var(--c);font:400 20px/1 var(--disp);text-transform:uppercase;padding:14px 4px;background:var(--card)}
+.scale button[aria-pressed=true]{background:var(--c);color:#fff}
+.scale button small{display:block;font:700 10px var(--mono);margin-top:5px;letter-spacing:.06em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{color:var(--s5);font:700 13px var(--mono)}
+.jut{display:inline-block;font:700 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--bg);padding:4px 6px 3px;align-self:flex-start}
+.rev .hl{font:400 19px/1.1 var(--disp);text-transform:uppercase;color:var(--s5);margin-top:2px}
+.rev .read{font:700 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
+.long-toggle{margin:14px 0 6px}
+.long{border-top:2px dashed var(--line);margin-top:12px;padding-top:12px}
+.long textarea{min-height:320px;font:400 16px/1.6 var(--sans)}
+.long .help{font:400 11px/1.6 var(--mono);color:var(--muted);margin:6px 0 0}
+.cnt{font:400 11px var(--mono);color:var(--muted);text-align:right;margin-top:4px}
+/* juttusivu */
+.art{max-width:760px;margin:0 auto;padding-bottom:20px}
+.art .kick{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px}
+.art h1{font:400 clamp(44px,9vw,92px)/.9 var(--disp);text-transform:uppercase;margin:0 0 18px;letter-spacing:.005em;overflow-wrap:anywhere}
+.art .about{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:center;border-top:3px solid var(--ink);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:22px;cursor:pointer}
+.art .about img{width:96px;border:2px solid var(--ink);display:block}
+.art .about .t{font:400 22px/1.05 var(--disp);text-transform:uppercase}
+@media (max-width:560px){.art .about{grid-template-columns:72px 1fr}.art .about img{width:72px}.art .about .stamp{grid-column:1/-1;justify-self:start}}
+.art .ingr{font:600 clamp(19px,2.6vw,23px)/1.45 var(--sans);margin:0 0 22px}
+.art .body{font:400 18px/1.72 Georgia,'Times New Roman',serif}
+.art .body p{margin:0 0 1.1em}
+.art .body>p:first-child::first-letter{float:left;font:400 4.4em/.82 var(--disp);margin:.06em .1em 0 0;color:var(--s5)}
+.art .body h3{font:400 28px/1.05 var(--disp);text-transform:uppercase;margin:1.6em 0 .5em}
+.art .body blockquote{margin:1.4em 0;padding:0 0 0 18px;border-left:6px solid var(--s5);font:400 clamp(22px,3vw,28px)/1.25 var(--disp);text-transform:uppercase}
+.art .body ul{padding-left:1.2em;margin:0 0 1.1em}
+.art .sig{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;border-top:3px solid var(--ink);padding-top:12px;margin-top:28px}
+.legend{display:flex;flex-wrap:wrap;gap:12px 18px;margin:20px 0 6px}
+footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:14px;font:400 11px/1.7 var(--mono);color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="top">
+    <a class="logo" href="#/">Kovvoo<span>paskoo</span></a>
+    <div class="who" id="who"></div>
+  </div>
+  <p class="tag">Oman porukan tuomiot peleistä, leffoista, sarjoista ja musasta.</p>
+</header>
+<nav class="filters wrap" id="filters"></nav>
+<main class="wrap" id="main"></main>
+<footer class="wrap">
+  <div class="legend" id="legend"></div>
+  Kansikuvat ja tiedot: TMDB, IGDB, Deezer. Tämä tuote käyttää TMDB:n rajapintaa, mutta TMDB ei ole hyväksynyt tai sertifioinut sitä.
+</footer>
+<dialog id="dlg"></dialog>
+<script>
+const SCALE=[null,
+  {n:'Ripulia',d:'Huonointa mitä on'},
+  {n:'Dogshit',d:'Paskaa'},
+  {n:'Perus paska',d:'Menettelee'},
+  {n:'Kovvoo',d:'Hyvä'},
+  {n:'Kovaa paskaa',d:'Parasta mitä on'}];
+const KINDS=[{k:'',n:'Kaikki'},{k:'game',n:'Pelit'},{k:'movie',n:'Leffat'},{k:'tv',n:'Sarjat'},{k:'music',n:'Musa'}];
+const KIND_N={game:'Peli',movie:'Leffa',tv:'Sarja',music:'Musa'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let TOKEN=store.get('kvToken',null),ME=store.get('kvName',null),kind=store.get('kvKind',''),sort='new';
+const stamp=(s,big)=>`<span class="stamp s${s}${big?' big':''}">${SCALE[s].n}</span>`;
+const scoreOf=avg=>Math.min(5,Math.max(1,Math.round(avg)));
+const fmtDate=t=>new Date(t).toLocaleDateString('fi-FI',{day:'numeric',month:'numeric',year:'numeric'});
+async function api(path,body){
+  const r=await fetch('api'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{})},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){TOKEN=null;ME=null;store.set('kvToken',null);renderWho()}
+  if(!r.ok)throw new Error(j.error||('Virhe '+r.status));
+  return j;
+}
+
+function renderWho(){
+  $('#who').innerHTML=ME?`<button class="btn hot" id="rate">+ Arvostele</button><span class="m">Kirjautunut: <a href="#/u/${encodeURIComponent(ME)}">${esc(ME)}</a> · <button class="link" id="inv">Kutsu kaveri</button> · <button class="link" id="lnk">Oma kirjautumislinkki</button></span>`
+    :`<button class="btn" id="joinBtn">Liity kutsukoodilla</button>`;
+  $('#rate')?.addEventListener('click',()=>openRate());
+  $('#inv')?.addEventListener('click',invite);
+  $('#lnk')?.addEventListener('click',loginLink);
+  $('#joinBtn')?.addEventListener('click',()=>openJoin(''));
+}
+function renderFilters(show){
+  const f=$('#filters');f.classList.toggle('hidden',!show);if(!show)return;
+  f.innerHTML=KINDS.map(k=>`<button class="chip" data-k="${k.k}" aria-pressed="${kind===k.k}">${k.n}</button>`).join('')+
+    `<div class="sorts">${[['new','Uusimmat'],['long','Jutut'],['best','Kovaa paskaa'],['worst','Hall of Shame']].map(([s,n])=>`<button class="chip" data-s="${s}" aria-pressed="${sort===s}">${n}</button>`).join('')}</div>`;
+  f.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;store.set('kvKind',kind);route()});
+  f.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sort=b.dataset.s;route()});
+}
+function revCard(r,showItem=true){
+  const el=document.createElement('article');el.className='rev '+r.kind;
+  el.innerHTML=`${showItem?(r.cover?`<img class="cov" loading="lazy" alt="" src="${esc(r.cover)}">`:'<div class="cov"></div>'):''}<div class="b">
+    ${showItem?`<div class="m">${KIND_N[r.kind]}${r.year?' · '+esc(r.year):''}${r.sub?' · '+esc(r.sub):''}</div><div class="t">${esc(r.title)}</div>`:''}
+    ${r.body_len?`<span class="jut">Juttu · ${readMin(r.body_len)} min</span>${r.headline?`<div class="hl">${esc(r.headline)}</div>`:''}`:''}
+    ${r.text?`<p class="txt">${esc(r.text)}</p>`:''}
+    ${r.body_len?`<a class="read" href="#/a/${r.id}">Lue koko juttu →</a>`:''}
+    <div class="m by"><a href="#/u/${encodeURIComponent(r.user)}">${esc(r.user)}</a> · ${fmtDate(r.updated)}</div></div>${stamp(r.score)}`;
+  if(showItem||r.body_len)el.onclick=e=>{if(e.target.closest('a'))return;location.hash=r.body_len?'#/a/'+r.id:'#/i/'+r.item_id};
+  return el;
+}
+function itemCard(x){
+  const el=document.createElement('div');el.className='it '+x.kind;
+  el.innerHTML=`${x.cover?`<img class="cov" loading="lazy" alt="" src="${esc(x.cover)}">`:'<div class="cov"></div>'}${stamp(scoreOf(x.avg))}
+    <div class="m">${KIND_N[x.kind]}${x.year?' · '+esc(x.year):''} · ${x.n} ${x.n===1?'tuomio':'tuomiota'}</div><div class="t">${esc(x.title)}</div>`;
+  el.onclick=()=>location.hash='#/i/'+x.item_id;
+  return el;
+}
+let feedBefore=null;
+async function renderFeed(more){
+  const main=$('#main');
+  if(!more){main.innerHTML=`<h2>${sort==='best'?'Kovaa paskaa':sort==='worst'?'Hall of Shame':sort==='long'?'Jutut':'Tuoreimmat tuomiot'}</h2><div id="feed" class="${sort==='new'||sort==='long'?'grid':'items'}"></div><p class="status" id="st">Ladataan…</p><div class="more"><button class="btn hidden" id="moreBtn">Lisää</button></div>`;feedBefore=null}
+  try{
+    const j=await api(`/feed?sort=${sort}${kind?'&kind='+kind:''}${feedBefore?'&before='+feedBefore:''}`);
+    const box=$('#feed');if(!box)return;
+    if(sort==='new'||sort==='long'){j.reviews.forEach(r=>box.appendChild(revCard(r)));feedBefore=j.reviews.length?j.reviews[j.reviews.length-1].updated:feedBefore;
+      $('#moreBtn').classList.toggle('hidden',j.reviews.length<30);$('#moreBtn').onclick=()=>renderFeed(true)}
+    else j.items.forEach(x=>box.appendChild(itemCard(x)));
+    const n=box.children.length;
+    $('#st').textContent=n?'':sort==='best'?'Täällä on vain Kovvoo- ja KOVAA PASKAA -tuomiot. Ei vielä yhtään.':sort==='worst'?'Täällä on vain Dogshit- ja Ripulia-tuomiot. Ei vielä yhtään.':sort==='long'?'Ei vielä pidempiä juttuja. Kirjoita ensimmäinen: + Arvostele → Kirjoita pidempi juttu.':ME?'Ei vielä tuomioita. Ole ensimmäinen: + Arvostele.':'Ei vielä tuomioita. Liity kutsukoodilla ja aloita.';
+  }catch(e){$('#st').textContent=e.message}
+}
+async function renderItem(id){
+  const main=$('#main');main.innerHTML='<p class="status">Ladataan…</p>';
+  try{
+    const {item,reviews}=await api('/item/'+id);
+    const avg=reviews.reduce((a,r)=>a+r.score,0)/(reviews.length||1),cnt=[0,0,0,0,0,0];reviews.forEach(r=>cnt[r.score]++);
+    const mine=reviews.find(r=>r.user===ME);
+    main.innerHTML=`<div class="hero ${item.kind}">${item.cover?`<img class="cov" alt="" src="${esc(item.cover)}">`:'<div></div>'}<div>
+      <div class="m">${KIND_N[item.kind]}${item.year?' · '+esc(item.year):''}${item.sub?' · '+esc(item.sub):''}</div><h2>${esc(item.title)}</h2>
+      ${reviews.length?`<p class="m">Porukan tuomio (${reviews.length})</p>${stamp(scoreOf(avg),true)}
+      <div class="dist">${[5,4,3,2,1].map(s=>`<div class="s${s}"><span>${SCALE[s].n}</span><i style="width:${reviews.length?cnt[s]/reviews.length*100:0}%"></i><span>${cnt[s]}</span></div>`).join('')}</div>`:''}
+      ${ME?`<button class="btn hot" id="rateThis">${mine?'Muokkaa tuomiotasi':'Anna oma tuomio'}</button>`:''}</div></div>
+      <div class="list" id="revs"></div>`;
+    reviews.forEach(r=>$('#revs').appendChild(revCard(r,false)));
+    $('#rateThis')?.addEventListener('click',()=>openRate({id:item.id,kind:item.kind,title:item.title,sub:item.sub,year:item.year,cover:item.cover},mine));
+  }catch(e){main.innerHTML=`<p class="status">${esc(e.message)}</p>`}
+}
+async function renderUser(name){
+  const main=$('#main');main.innerHTML='<p class="status">Ladataan…</p>';
+  try{
+    const {user,reviews}=await api('/user/'+encodeURIComponent(name));
+    const cnt=[0,0,0,0,0,0];reviews.forEach(r=>cnt[r.score]++);
+    main.innerHTML=`<h2>${esc(user.name)}</h2><p class="m">${reviews.length} tuomiota · mukana ${fmtDate(user.created)} alkaen</p>
+      <div class="dist">${[5,4,3,2,1].map(s=>`<div class="s${s}"><span>${SCALE[s].n}</span><i style="width:${reviews.length?cnt[s]/reviews.length*100:0}%"></i><span>${cnt[s]}</span></div>`).join('')}</div>
+      <div class="grid" id="ur"></div>`;
+    reviews.forEach(r=>$('#ur').appendChild(revCard(r)));
+  }catch(e){main.innerHTML=`<p class="status">${esc(e.message)}</p>`}
+}
+const readMin=n=>Math.max(1,Math.round(n/1100));
+// Kevyt muotoilu: kappaleet, ## väliotsikko, > nosto, - lista, **lihava**, *kursiivi*. Kaikki ensin escapetaan.
+function md(src){
+  const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>').replace(/\n/g,'<br>');
+  return String(src||'').split(/\n{2,}/).map(b=>b.trim()).filter(Boolean).map(b=>{
+    if(/^##\s+/.test(b))return `<h3>${inl(b.replace(/^##\s+/,''))}</h3>`;
+    if(/^>\s?/.test(b))return `<blockquote>${inl(b.replace(/^>\s?/gm,''))}</blockquote>`;
+    if(b.split('\n').every(l=>/^[-•]\s+/.test(l)))return `<ul>${b.split('\n').map(l=>`<li>${inl(l.replace(/^[-•]\s+/,''))}</li>`).join('')}</ul>`;
+    return `<p>${inl(b)}</p>`}).join('');
+}
+async function renderArticle(id){
+  const main=$('#main');main.innerHTML='<p class="status">Ladataan…</p>';
+  try{
+    const {review:r}=await api('/review/'+id);
+    document.title=(r.headline||r.title)+' – KOVVOO PASKOO';
+    main.innerHTML=`<article class="art">
+      <div class="kick"><span class="jut">Juttu</span><span class="m">${KIND_N[r.kind]} · ${readMin(r.body.length)} min lukuaika</span></div>
+      <h1>${esc(r.headline||r.title)}</h1>
+      <div class="about" id="abt">${r.cover?`<img alt="" src="${esc(r.cover)}">`:'<div></div>'}<div><div class="m">${KIND_N[r.kind]}${r.year?' · '+esc(r.year):''}${r.sub?' · '+esc(r.sub):''}</div><div class="t">${esc(r.title)}</div></div>${stamp(r.score,true)}</div>
+      ${r.text?`<p class="ingr">${esc(r.text)}</p>`:''}
+      <div class="body">${md(r.body)}</div>
+      <div class="sig"><span class="m by">Teksti: <a href="#/u/${encodeURIComponent(r.user)}">${esc(r.user)}</a> · ${fmtDate(r.updated)}</span>
+        <a class="link" href="#/i/${r.item_id}">Kaikki tuomiot: ${esc(r.title)}</a>
+        <button class="link" id="ashare">Jaa</button>${r.user===ME?'<button class="link" id="aedit">Muokkaa</button>':''}</div></article>`;
+    $('#abt').onclick=()=>location.hash='#/i/'+r.item_id;
+    $('#ashare').onclick=async()=>{const url=location.origin+'/kovvoo/#/a/'+r.id;try{if(navigator.share)await navigator.share({title:r.headline||r.title,url});else{await navigator.clipboard.writeText(url);$('#ashare').textContent='Kopioitu!'}}catch(e){}};
+    $('#aedit')?.addEventListener('click',()=>openRate({id:r.item_id,kind:r.kind,title:r.title,sub:r.sub,year:r.year,cover:r.cover},{...r,body_len:r.body.length}));
+  }catch(e){main.innerHTML=`<p class="status">${esc(e.message)}</p>`}
+}
+function route(){
+  document.title='KOVVOO PASKOO';
+  const h=location.hash.slice(1)||'/';let m;
+  scrollTo({top:0});
+  if((m=h.match(/^\/a\/(\d+)$/))){renderFilters(false);renderArticle(m[1])}
+  else if((m=h.match(/^\/i\/((?:movie|tv|game|music):\d+)$/))){renderFilters(false);renderItem(m[1])}
+  else if((m=h.match(/^\/u\/(.+)$/))){renderFilters(false);renderUser(decodeURIComponent(m[1]))}
+  else{renderFilters(true);renderFeed()}
+}
+
+// ---- dialogit ----
+function dlg(title,html){const d=$('#dlg');d.innerHTML=`<div class="dh"><b>${title}</b><button class="x" id="dx" aria-label="Sulje">×</button></div><div class="db">${html}</div>`;
+  $('#dx').onclick=()=>d.close();if(!d.open)d.showModal();return d}
+function openJoin(code){
+  dlg('Liity porukkaan',`<p>Tarvitset kaverilta saadun kutsukoodin.</p>
+    <p><input type="text" id="jc" placeholder="Kutsukoodi" maxlength="12" value="${esc(code)}" autocapitalize="characters" style="text-transform:uppercase;font-family:var(--mono)"></p>
+    <p><input type="text" id="jn" placeholder="Nimimerkki (näkyy arvioissa)" maxlength="20"></p>
+    <div class="row"><button class="btn hot" id="jgo">Liity</button><span class="err" id="jerr"></span></div>`);
+  (code?$('#jn'):$('#jc')).focus();
+  $('#jgo').onclick=async()=>{try{const r=await api('/join',{code:$('#jc').value.trim(),name:$('#jn').value.trim()});
+    TOKEN=r.token;ME=r.name;store.set('kvToken',TOKEN);store.set('kvName',ME);$('#dlg').close();renderWho();route()}catch(e){$('#jerr').textContent=e.message}};
+}
+// Oma kirjautumislinkki: sama tunnus toiselle laitteelle tai talteen (linkin #-osa ei lähde palvelimelle lokeihin).
+function loginLink(){
+  const url=`${location.origin}/kovvoo/#login=${TOKEN}`;
+  dlg('Oma kirjautumislinkki',`<p>Tällä linkillä pääset sisään omana itsenäsi millä laitteella tahansa. Tallenna se esim. muistiinpanoihin tai salasanojen hallintaan.</p>
+    <p class="err">Älä jaa tätä kenellekään. Kaverit saa oman tunnuksen kutsukoodilla.</p>
+    <p class="m" style="overflow-wrap:anywhere">${esc(url)}</p>
+    <div class="row"><button class="btn hot" id="lcp">Kopioi linkki</button><span class="m" id="lmsg"></span></div>`);
+  $('#lcp').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('#lmsg').textContent='Kopioitu!'}catch(e){$('#lmsg').textContent='Kopioi yllä oleva linkki käsin.'}};
+}
+async function invite(){
+  try{const {code}=await api('/invite',{});const url=`${location.origin}/kovvoo/?invite=${code}`;
+    dlg('Kutsu kaveri',`<p>Kutsukoodi <b style="font:700 22px var(--mono);letter-spacing:.12em">${code}</b> (kertakäyttöinen).</p><p class="m">${esc(url)}</p>
+      <div class="row"><button class="btn hot" id="ish">Jaa linkki</button><span class="m" id="imsg"></span></div>`);
+    $('#ish').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'KOVVOO PASKOO',text:'Tuu arvostelee: kovvoo vai paskoo?',url});else{await navigator.clipboard.writeText(url);$('#imsg').textContent='Kopioitu!'}}catch(e){}};
+  }catch(e){alert(e.message)}
+}
+let rKind='movie',rItem=null,rScore=0,rText='',rHead='',rBody='',rLong=false,sT;
+async function loadMine(mine){
+  rScore=mine?.score||0;rText=mine?.text||'';rHead=mine?.headline||'';rBody='';rLong=!!mine?.body_len;
+  if(mine?.body_len){try{rBody=(await api('/review/'+mine.id)).review.body||''}catch(e){}}
+}
+async function openRate(item,mine){
+  rItem=item||null;await loadMine(mine);if(item)rKind=item.kind;
+  dlg(rItem?'Tuomio':'Arvostele','<div id="rb"></div>');drawRate();
+}
+const keep=()=>{if($('#rt'))rText=$('#rt').value;if($('#rh'))rHead=$('#rh').value;if($('#rbd'))rBody=$('#rbd').value};
+function drawRate(){
+  const box=$('#rb');if(!box)return;
+  if(!rItem){
+    box.innerHTML=`<div class="kinds">${KINDS.slice(1).map(k=>`<button class="chip" data-k="${k.k}" aria-pressed="${rKind===k.k}">${k.n}</button>`).join('')}</div>
+      <input type="search" id="rq" placeholder="${rKind==='game'?'Hae peliä…':rKind==='music'?'Hae albumia tai artistia…':rKind==='tv'?'Hae sarjaa…':'Hae leffaa…'}" autocomplete="off" enterkeyhint="search">
+      <div class="res ${rKind}" id="rr"></div>`;
+    box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{rKind=b.dataset.k;drawRate()});
+    const q=$('#rq');q.focus();q.oninput=()=>{clearTimeout(sT);sT=setTimeout(doSearch,350)};
+    return;
+  }
+  box.innerHTML=`<div class="picked">${rItem.cover?`<img alt="" src="${esc(rItem.cover)}">`:'<div></div>'}<div><div class="m">${KIND_N[rItem.kind]}${rItem.year?' · '+esc(rItem.year):''}${rItem.sub?' · '+esc(rItem.sub):''}</div>
+      <div style="font:400 26px/1.05 var(--disp);text-transform:uppercase">${esc(rItem.title)}</div><button class="link" id="rch">Vaihda</button></div></div>
+    <p class="m">Tuomio</p>
+    <div class="scale">${[1,2,3,4,5].map(s=>`<button class="s${s}" data-s="${s}" aria-pressed="${rScore===s}">${SCALE[s].n}<small>${SCALE[s].d}</small></button>`).join('')}</div>
+    <textarea id="rt" maxlength="800" placeholder="${rLong?'Ingressi: juttu parilla lauseella (näkyy syötteessä)':'Perustelu (vapaaehtoinen, max 800 merkkiä)'}">${esc(rText)}</textarea>
+    <div class="cnt" id="rtc"></div>
+    ${rLong?`<div class="long"><p class="m">Pidempi juttu</p>
+      <input type="text" id="rh" maxlength="140" placeholder="Otsikko (vapaaehtoinen)" value="${esc(rHead)}">
+      <textarea id="rbd" maxlength="40000" placeholder="Kirjoita niin pitkästi kuin huvittaa.">${esc(rBody)}</textarea>
+      <div class="cnt" id="rbc"></div>
+      <p class="help">Tyhjä rivi = uusi kappale · ## Väliotsikko · &gt; Nosto · - lista · **lihava** · *kursiivi*</p>
+      <button class="link" id="rlong" style="margin-top:8px">Poista pitkä juttu</button></div>`
+    :`<div class="long-toggle"><button class="btn" id="rlong">+ Kirjoita pidempi juttu</button></div>`}
+    <div class="row" style="margin-top:12px"><button class="btn hot" id="rgo">Julkaise tuomio</button>${rScore&&location.hash.startsWith('#/i/')?'<button class="link" id="rdel">Poista tuomioni</button>':''}<span class="err" id="rerr"></span></div>`;
+  $('#rch').onclick=()=>{keep();rItem=null;drawRate()};
+  box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{keep();rScore=+b.dataset.s;drawRate()});
+  $('#rlong').onclick=()=>{keep();if(rLong&&rBody.trim()&&!confirm('Poistetaanko pitkä juttu?'))return;if(rLong){rHead='';rBody=''}rLong=!rLong;drawRate();if(rLong)$('#rbd').focus()};
+  const cnt=(el,out,max)=>{const f=()=>{out.textContent=`${el.value.length} / ${max}`};el.addEventListener('input',f);f()};
+  cnt($('#rt'),$('#rtc'),800);if(rLong)cnt($('#rbd'),$('#rbc'),40000);
+  $('#rgo').onclick=async()=>{keep();if(!rScore){$('#rerr').textContent='Valitse tuomio.';return}
+    try{const r=await api('/review',{item:rItem,score:rScore,text:rText,headline:rLong?rHead:'',body:rLong?rBody:''});$('#dlg').close();
+      location.hash=rLong&&rBody.trim()&&r.id?'#/a/'+r.id:'#/i/'+rItem.id;route()}catch(e){$('#rerr').textContent=e.message}};
+  $('#rdel')?.addEventListener('click',async()=>{if(!confirm('Poistetaanko tuomiosi?'))return;await api('/review/delete',{item_id:rItem.id});$('#dlg').close();route()});
+}
+async function doSearch(){
+  const q=$('#rq')?.value.trim(),out=$('#rr');if(!out)return;
+  if(!q||q.length<2){out.innerHTML='';return}
+  out.innerHTML='<p class="status">Haetaan…</p>';
+  try{const {results}=await api(`/search?kind=${rKind}&q=${encodeURIComponent(q)}`);
+    if($('#rq')?.value.trim()!==q)return;
+    out.innerHTML=results.length?'':'<p class="status">Ei osumia.</p>';
+    results.forEach(x=>{const b=document.createElement('button');
+      b.innerHTML=`${x.cover?`<img loading="lazy" alt="" src="${esc(x.cover)}">`:'<div class="ph"></div>'}<span class="t">${esc(x.title)}</span><span class="m">${esc([x.year,x.sub].filter(Boolean).join(' · '))}</span>`;
+      b.onclick=async()=>{rItem=x;await loadMine(null);
+        // oma aiempi tuomio samalle nimikkeelle muokattavaksi
+        try{const j=await api('/item/'+x.id);const mine=j.reviews.find(r=>r.user===ME);if(mine)await loadMine(mine)}catch(e){}
+        drawRate()};
+      out.appendChild(b)});
+  }catch(e){out.innerHTML=`<p class="err">${esc(e.message)}</p>`}
+}
+
+$('#legend').innerHTML=[1,2,3,4,5].map(s=>stamp(s)).join('');
+renderWho();
+const inv=new URLSearchParams(location.search).get('invite');
+if(inv){history.replaceState(null,'','/kovvoo/'+location.hash);if(!ME)openJoin(inv.toUpperCase())}
+// kirjautumislinkki: #login=<tunnus>
+const lg=location.hash.match(/^#login=([\w-]{20,80})$/);
+if(lg){TOKEN=lg[1];store.set('kvToken',TOKEN);history.replaceState(null,'','/kovvoo/');
+  api('/me').then(j=>{if(j.user){ME=j.user.name;store.set('kvName',ME);renderWho()}}).catch(()=>{})}
+window.addEventListener('hashchange',route);route();
+api('/me').then(j=>{if(!j.user&&TOKEN){TOKEN=null;ME=null;store.set('kvToken',null);store.set('kvName',null);renderWho()}}).catch(()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# KOVVOO PASKOO – oma Cloudflare Worker. Osoite hupari.net/kovvoo/: hupari.net on NHL-workerin (nhl) custom domain,
+# ja se välittää /kovvoo/-polut tälle workerille service bindingillä (KOVVOO_APP). Tämän workerin julkaisu ei koske NHL-sivuun.
+name = "kovvoo"
+main = "src/index.js"
+compatibility_date = "2025-10-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "KOVVOO"
+database_name = "kovvoo"
+database_id = "7f0e1277-0e5d-4e17-8f62-adc1620e87a4"
