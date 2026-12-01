@@ -181,8 +181,10 @@ async function cached(ctx, key, ttl, make) {
   ctx.waitUntil(caches.default.put(k, new Response(JSON.stringify(v), { headers: { 'Cache-Control': `public, max-age=${ttl}` } })));
   return v;
 }
-async function igdbToken(env) {
-  const row = await env.KOVVOO.prepare("SELECT v FROM meta WHERE k = 'igdb_token'").first();
+// Twitchin app-tunnus (client credentials) välimuistissa meta-taulussa. Uusitaan, kun vanhenee alle vuorokauden päästä
+// tai kun IGDB hylkää sen (401: tunnus mitätöity esim. Client Secretin vaihdon jälkeen) – fresh = true ohittaa välimuistin.
+async function igdbToken(env, fresh = false) {
+  const row = fresh ? null : await env.KOVVOO.prepare("SELECT v FROM meta WHERE k = 'igdb_token'").first();
   const c = row ? JSON.parse(row.v) : null;
   if (c && c.exp > Date.now() + 86400e3) return c.token;
   const r = await fetch('https://id.twitch.tv/oauth2/token', { method: 'POST',
@@ -205,10 +207,12 @@ async function search(env, url, ctx) {
         year: (r.release_date || r.first_air_date || '').slice(0, 4), cover: r.poster_path ? 'https://image.tmdb.org/t/p/w342' + r.poster_path : null }));
     }
     if (kind === 'game') {
-      const token = await igdbToken(env);
       const body = `search "${q.replace(/["\\]/g, '')}"; fields name,first_release_date,cover.image_id,platforms.abbreviation,total_rating_count,hypes; where version_parent = null; limit 25;`;
-      const r = await fetch('https://api.igdb.com/v4/games', { method: 'POST', body,
-        headers: { 'Client-ID': env.IGDB_CLIENT_ID, Authorization: 'Bearer ' + token } });
+      const ask = async (fresh) => fetch('https://api.igdb.com/v4/games', { method: 'POST', body,
+        headers: { 'Client-ID': env.IGDB_CLIENT_ID, Authorization: 'Bearer ' + await igdbToken(env, fresh) } });
+      let r = await ask(false);
+      if (r.status === 401) r = await ask(true); // vanha tunnus hylätty: haetaan uusi ja yritetään kerran uudelleen
+      if (r.status === 401) throw new Error('IGDB 401: tarkista secretit IGDB_CLIENT_ID ja IGDB_CLIENT_SECRET (sama Twitch-sovellus)');
       if (!r.ok) throw new Error('IGDB ' + r.status);
       // tunnetuimmat ensin (arvioiden ja odotusten määrä), ettei fanipelit ja kloonit nouse kärkeen
       const pop = (g) => (g.total_rating_count || 0) + (g.hypes || 0);
