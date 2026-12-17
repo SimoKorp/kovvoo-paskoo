@@ -9,6 +9,7 @@
 //   GET  /kovvoo/api/me                                   kirjautunut käyttäjä (Authorization: Bearer <token>)
 //   POST /kovvoo/api/join    {code, name}                 kutsukoodilla sisään -> {token, name}
 //   POST /kovvoo/api/invite                               uusi kutsukoodi (kirjautuneille, max 20 per käyttäjä)
+//   POST /kovvoo/api/relogin {code}                       kutsuja luo kutsumalleen kaverille uuden tunnuksen -> {token, name}
 //   GET  /kovvoo/api/review/<id>                         yksi arvio kokonaan (myös pitkä juttu)
 //   POST /kovvoo/api/review  {item:{id,kind,title,sub,year,cover}, score, text, headline, body}
 //        text = lyhyt perustelu / ingressi (max 800), headline + body = vapaaehtoinen pitkä juttu (max 40 000)
@@ -117,7 +118,7 @@ async function api(req, env, url, path, ctx) {
     if (path === '/me') {
       const u = await me(req, env);
       if (!u) return json({ user: null });
-      const inv = await db.prepare('SELECT code, used_by IS NOT NULL AS used FROM invites WHERE created_by = ? ORDER BY created DESC').bind(u.id).all();
+      const inv = await db.prepare('SELECT i.code, i.used_by IS NOT NULL AS used, x.name AS used_by_name FROM invites i LEFT JOIN users x ON x.id = i.used_by WHERE i.created_by = ? ORDER BY i.created DESC').bind(u.id).all();
       return json({ user: { name: u.name }, invites: inv.results });
     }
     return json({ error: 'not found' }, 404);
@@ -129,8 +130,9 @@ async function api(req, env, url, path, ctx) {
     const code = clip(b.code, 12).toUpperCase(), name = clip(b.name, 20);
     if (!/^[\p{L}\p{N}_ .-]{2,20}$/u.test(name)) return json({ error: 'Nimimerkki 2–20 merkkiä (kirjaimet, numerot, _ . -).' }, 400);
     const inv = await db.prepare('SELECT * FROM invites WHERE code = ?').bind(code).first();
-    if (!inv || inv.used_by) return json({ error: 'Kutsukoodi ei kelpaa tai on jo käytetty.' }, 400);
-    if (await db.prepare('SELECT 1 FROM users WHERE name = ?').bind(name).first()) return json({ error: 'Nimimerkki on jo käytössä.' }, 400);
+    if (!inv) return json({ error: 'Kutsukoodia ei löydy. Tarkista koodi.' }, 400);
+    if (inv.used_by) return json({ error: 'Tällä kutsukoodilla on jo liitytty. Jos se olit sinä, pyydä kutsujaa luomaan sinulle uusi kirjautumislinkki (Kutsut-valikosta).', used: true }, 400);
+    if (await db.prepare('SELECT 1 FROM users WHERE name = ?').bind(name).first()) return json({ error: 'Nimimerkki on jo jollain muulla. Valitse toinen nimi, kutsukoodi on yhä voimassa.' }, 400);
     const token = rnd(40);
     const r = await db.prepare('INSERT INTO users (name, token_hash, invited_by, created) VALUES (?, ?, ?, ?)')
       .bind(name, await sha(token), inv.created_by, Date.now()).run();
@@ -145,6 +147,18 @@ async function api(req, env, url, path, ctx) {
     const code = rnd(8);
     await db.prepare('INSERT INTO invites (code, created_by, created) VALUES (?, ?, ?)').bind(code, u.id, Date.now()).run();
     return json({ code });
+  }
+  if (path === '/relogin') {
+    // Kutsuja voi antaa kutsumalleen kaverille uuden kirjautumislinkin, jos kaverin tunnus on hukassa (esim. selain tyhjensi tiedot).
+    // Vanha tunnus lakkaa toimimasta.
+    const code = clip(b.code, 12).toUpperCase();
+    const inv = await db.prepare('SELECT used_by FROM invites WHERE code = ? AND created_by = ?').bind(code, u.id).first();
+    if (!inv || !inv.used_by) return json({ error: 'Kutsua ei löydy tai sillä ei ole vielä liitytty.' }, 400);
+    const friend = await db.prepare('SELECT id, name FROM users WHERE id = ?').bind(inv.used_by).first();
+    if (!friend) return json({ error: 'Käyttäjää ei löytynyt.' }, 404);
+    const token = rnd(40);
+    await db.prepare('UPDATE users SET token_hash = ? WHERE id = ?').bind(await sha(token), friend.id).run();
+    return json({ token, name: friend.name });
   }
   if (path === '/review') {
     const it = b.item || {};
