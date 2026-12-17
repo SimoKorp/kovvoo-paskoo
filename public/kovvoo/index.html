@@ -171,7 +171,7 @@ async function api(path,body){
 }
 
 function renderWho(){
-  $('#who').innerHTML=ME?`<button class="btn hot" id="rate">+ Arvostele</button><span class="m">Kirjautunut: <a href="#/u/${encodeURIComponent(ME)}">${esc(ME)}</a> · <button class="link" id="inv">Kutsu kaveri</button> · <button class="link" id="lnk">Oma kirjautumislinkki</button></span>`
+  $('#who').innerHTML=ME?`<button class="btn hot" id="rate">+ Arvostele</button><span class="m">Kirjautunut: <a href="#/u/${encodeURIComponent(ME)}">${esc(ME)}</a> · <button class="link" id="inv">Kutsut</button> · <button class="link" id="lnk">Oma kirjautumislinkki</button></span>`
     :`<button class="btn" id="joinBtn">Liity kutsukoodilla</button>`;
   $('#rate')?.addEventListener('click',()=>openRate());
   $('#inv')?.addEventListener('click',invite);
@@ -304,12 +304,26 @@ function loginLink(){
     <div class="row"><button class="btn hot" id="lcp">Kopioi linkki</button><span class="m" id="lmsg"></span></div>`);
   $('#lcp').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('#lmsg').textContent='Kopioitu!'}catch(e){$('#lmsg').textContent='Kopioi yllä oleva linkki käsin.'}};
 }
+// Kutsut: omat kutsukoodit, uusi koodi ja uusi kirjautumislinkki kaverille, jonka tunnus on hukassa.
 async function invite(){
-  try{const {code}=await api('/invite',{});const url=`${location.origin}/kovvoo/?invite=${code}`;
-    dlg('Kutsu kaveri',`<p>Kutsukoodi <b style="font:700 22px var(--mono);letter-spacing:.12em">${code}</b> (kertakäyttöinen).</p><p class="m">${esc(url)}</p>
-      <div class="row"><button class="btn hot" id="ish">Jaa linkki</button><span class="m" id="imsg"></span></div>`);
-    $('#ish').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'KOVVOO PASKOO',text:'Tuu arvostelee: kovvoo vai paskoo?',url});else{await navigator.clipboard.writeText(url);$('#imsg').textContent='Kopioitu!'}}catch(e){}};
-  }catch(e){alert(e.message)}
+  let j;try{j=await api('/me')}catch(e){alert(e.message);return}
+  const inv=j.invites||[];
+  const rows=inv.map(i=>`<li style="margin:.35em 0"><b style="font-family:var(--mono)">${esc(i.code)}</b> · ${i.used?`käyttänyt <b>${esc(i.used_by_name||'?')}</b> <button class="link" data-rl="${esc(i.code)}">Uusi kirjautumislinkki</button>`:'vapaa <button class="link" data-sh="'+esc(i.code)+'">Jaa</button>'}</li>`).join('');
+  dlg('Kutsut',`<p>Kutsukoodit ovat kertakäyttöisiä (max 20). Jos kaveri on jo liittynyt mutta ei enää pääse sisään (esim. eri laite tai selain tyhjensi tiedot), anna hänelle uusi kirjautumislinkki. Kaverin vanha linkki lakkaa silloin toimimasta.</p>
+    <div class="row"><button class="btn hot" id="inew"${inv.length>=20?' disabled':''}>Uusi kutsukoodi</button><span class="m" id="imsg"></span></div>
+    <div id="iout"></div>
+    ${rows?`<ul style="padding-left:1.1em">${rows}</ul>`:'<p class="m">Ei vielä kutsuja.</p>'}`);
+  const share=async(url,text)=>{try{if(navigator.share)await navigator.share({title:'KOVVOO PASKOO',text,url});else{await navigator.clipboard.writeText(url);$('#imsg').textContent='Kopioitu!'}}catch(e){}};
+  const show=(html)=>{$('#iout').innerHTML=html};
+  $('#inew').onclick=async()=>{try{const {code}=await api('/invite',{});const url=`${location.origin}/kovvoo/?invite=${code}`;
+    show(`<p>Kutsukoodi <b style="font:700 22px var(--mono);letter-spacing:.12em">${code}</b></p><p class="m" style="overflow-wrap:anywhere">${esc(url)}</p><div class="row"><button class="btn" id="ish">Jaa linkki</button></div>`);
+    $('#ish').onclick=()=>share(url,'Tuu arvostelee: kovvoo vai paskoo?')}catch(e){$('#imsg').textContent=e.message}};
+  $('#dlg').querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>share(`${location.origin}/kovvoo/?invite=${b.dataset.sh}`,'Tuu arvostelee: kovvoo vai paskoo?'));
+  $('#dlg').querySelectorAll('[data-rl]').forEach(b=>b.onclick=async()=>{
+    if(!confirm('Luodaanko kaverille uusi kirjautumislinkki? Hänen vanha linkkinsä lakkaa toimimasta.'))return;
+    try{const r=await api('/relogin',{code:b.dataset.rl});const url=`${location.origin}/kovvoo/#login=${r.token}`;
+      show(`<p>Uusi kirjautumislinkki käyttäjälle <b>${esc(r.name)}</b>. Lähetä se vain hänelle:</p><p class="m" style="overflow-wrap:anywhere">${esc(url)}</p><div class="row"><button class="btn" id="ish">Jaa linkki</button></div>`);
+      $('#ish').onclick=()=>share(url,'Sun KOVVOO PASKOO -kirjautumislinkki')}catch(e){$('#imsg').textContent=e.message}});
 }
 let rKind='movie',rItem=null,rScore=0,rText='',rHead='',rBody='',rLong=false,sT;
 async function loadMine(mine){
